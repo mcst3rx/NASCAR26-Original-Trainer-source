@@ -1,0 +1,27 @@
+{
+  "phase": 3,
+  "files": {
+    "projects/HistoricalTrainer/Allocation.cpp": "ead4075e2e4e499d83921954b0e7ca34c00566d6ed9f8b3141a56d4f30e8a05b",
+    "projects/HistoricalTrainer/CMakeLists.txt": "987a572fab0e3cb975b14825e34e696869b08d0a9c8a984143d60936c130dc1e",
+    "projects/HistoricalTrainer/EvidenceData.cpp": "b4fd4e0441cf420dac23703d3e8a98c9bf1e03ef4912705e14cf0d620cbf1e18",
+    "projects/HistoricalTrainer/HistoricalTrainer.cpp": "00d0948848ae0c00126f1b108e5e9ab3850e106f9d926027328e74dd527d6c4c",
+    "projects/HistoricalTrainer/HistoricalTrainer.h": "9362f9f6c2df5a726aa34e4f1f36c49bdd8c091d2a10c62aae1275b6cc1f3f52",
+    "projects/HistoricalTrainer/InjectionLogic.cpp.txt": "96c2cbf46bca38efed3cc5be57832f0fae6d5c4b195259aac9853022634d5f1c",
+    "projects/HistoricalTrainer/Scanner.cpp": "76074c93dd5926e4123cc4ec19fc9d63ef862a633a0ea4461e969124567eb2f5",
+    "projects/HistoricalTrainer/SOURCE_EVIDENCE.json": "93596afaa38658b9474d21caaf40f098ec6d594d232b28c9320c40b05895af40",
+    "projects/HistoricalTrainer/SOURCE_RECONSTRUCTION.md": "30557d64092897ae39f9485ddb5463a67b906d773dd58aa4adb2e769bc4c35ca",
+    "projects/HistoricalTrainer/UNRESOLVED.md": "f72547b66f43f766181d0ca4a95bc3ecaf9665e215b17947c8181f44a3230eda",
+    "projects/HistoricalTrainer/injections/car-condition-group.asm": "4d210fddd156353ccca3ede432627a4af1df97c3b1ee1dd5ebb6cade9577f0b2",
+    "projects/HistoricalTrainer/injections/edit-grip-rate.asm": "93cee3d58142b4a54ae3202dd0613faba43aca23a1934718eb4d3e9d89af0cd4",
+    "projects/HistoricalTrainer/injections/edit-laps.asm": "febf10e795846eb27f8b5afd0dd9fbbad099ce459d2780925d006a5a5083eda5",
+    "projects/HistoricalTrainer/injections/edit-money.asm": "992e98b2adb2272907675b903db1ce6e88e72cabe2805c28e81c0c3429a05001",
+    "projects/HistoricalTrainer/injections/edit-rep-points.asm": "490044fa6653cc81367627d83adb53e02bacdb6bf3f08d043ff8206fa5819264",
+    "projects/HistoricalTrainer/injections/edit-tire-temperature.asm": "6aaa74bd685f8c31c7b6c828dc8be7e16582ba56dd5831a33890f848bd7bc8f3",
+    "projects/HistoricalTrainer/injections/edit-work-points.asm": "54cb3485f6c0d5b4fce3d2950e13abda3ce59266080620567a31cd18bb0d2f73",
+    "projects/HistoricalTrainer/injections/lap-timer-group.asm": "8ac2a78d18da01db9a3dbfd2f62dd79207d8fc07ad627a26b618bd6a4d1e218a",
+    "projects/HistoricalTrainer/injections/max-tire-condition.asm": "ee1f20dc46cb28af6f67983c56bce1b778085d7d6fa3ad3fd89421a61f4569f1",
+    "projects/HistoricalTrainer/injections/player-pointer.asm": "adf6e7aa9fd063ba4401fcd032ee9baa53405884a784acdea04ee6219fc9ca6a",
+    "projects/HistoricalTrainer/injections/unlimited-fuel.asm": "c3a310691691c0bc85c2d2a98fe00c1b75ceb762b75675eb21756b87e6ca7de7",
+    "projects/HistoricalTrainer/injections/velocity.asm": "035423c12c9567b36be8a939ce01528b0dc7fd0afaa8fcdce2fa123c49e504a1"
+  }
+}

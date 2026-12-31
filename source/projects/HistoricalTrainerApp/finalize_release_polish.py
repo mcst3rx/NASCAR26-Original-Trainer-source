@@ -1,0 +1,66 @@
+"""Release-polish regression audits; no live attachment or normal app execution."""
+from pathlib import Path
+import json,hashlib,sys,shutil,struct,ctypes
+APP=Path(__file__).resolve().parent;ROOT=APP.parents[1];A=ROOT/'analysis';B=ROOT/'build/release-polish';D=ROOT/'Final_Polished_Release'
+load=lambda p:json.loads(p.read_text(encoding='utf-8-sig'))
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+recipe=APP/'finalize_release.py'
+s=recipe.read_text(encoding='utf-8-sig').split('D.mkdir(exist_ok=True);')[0]
+s=s.replace('build/final-release-x64','build/release-polish').replace("BUILD_PLACEHOLDER","unused")
+s=s.replace("B/'HistoricalTrainerApp.exe'", "B/'MCST3RX-Race-Control.exe'")
+s=s.replace("links['passed']==7", "links['passed']==8")
+s=s.replace("'tests/MockProcessMemory.h']", "'tests/MockProcessMemory.h','ui/SoundFeedback.h','ui/SoundFeedback.cpp','ui/Theme.h','ui/CommunityIcons.h','ui/branding/CommunityPixels.h']")
+s=s.replace("['audit_phase5.py','finalize_release.py']", "['audit_phase5.py','finalize_release.py','finalize_ui_audio.py','finalize_branding.py','finalize_release_polish.py']")
+context={'__file__':str(recipe),'__name__':'__main__'}
+exec(compile(s,str(recipe),'exec'),context)
+
+baseline=load(A/'RELEASE_POLISH_BASELINE/manifest.json')
+allowed={'projects/HistoricalTrainerApp/'+p for p in ['ui/MainWindow.cpp','ui/MainWindow.h','ui/Theme.h','main.cpp','CMakeLists.txt']}
+changed=[]
+for p,h in baseline.items():
+    if sha(ROOT/p)!=h:
+        assert p in allowed,('Protected file changed',p)
+        changed.append(p)
+before=(A/'RELEASE_POLISH_BASELINE/projects/HistoricalTrainerApp/ui/MainWindow.cpp').read_text(encoding='utf-8-sig')
+after=(APP/'ui/MainWindow.cpp').read_text(encoding='utf-8-sig')
+extra='    if(id==19&&notification==STN_CLICKED){if(!smoke)MessageBoxW(window,wide(lastStatus).c_str(),L"Status details",MB_OK|MB_ICONINFORMATION);return;}\n'
+for first,last in [('void MainWindow::command(', 'LRESULT CALLBACK'),('void MainWindow::refresh(', 'void MainWindow::command(')]:
+    assert before.split(first,1)[1].split(last,1)[0]==after.replace(extra,'').split(first,1)[1].split(last,1)[0],first
+for line in before.splitlines():
+    if any(x in line for x in ['view.beep=','view.option=','sounds=','controller=','scheduler=','view.editor=','view.hotkey=','case WM_HOTKEY:','case WM_TIMER:','case WM_CLOSE:','case WM_DESTROY:']):assert line in after,line
+ui=load(B/'ui-smoke.json');sound=load(B/'sound-tests.json')
+assert ui['passed'] and all(ui['release_polish_checks'].values()) and all(ui['branding_checks'].values())
+assert ui['ui_audio_checks']==dict(actual_click_hotkey_parity=18,default_mute=True,remute=True,dpi_layouts=3,offscreen_previews=True)
+assert sound['passed']==26 and sound['failed']==0
+sys.path.insert(0,str(ROOT/'tools'));from inspect_pe import PE
+exe=B/'MCST3RX-Race-Control.exe';resources=PE(exe.read_bytes()).resources()
+ico=APP/'resources/MCST3RX-Race-Control.ico';raw=ico.read_bytes();count=struct.unpack_from('<H',raw,4)[0]
+sizes=[];images=[]
+for i in range(count):
+    w,h,_,_,_,_,length,offset=struct.unpack_from('<BBBBHHII',raw,6+i*16);sizes.append(w or 256);images.append(raw[offset:offset+length])
+embedded=[data for m,data in resources if m['path'][0]==3]
+assert sorted(map(sha_bytes:=lambda b:hashlib.sha256(b).hexdigest(),images))==sorted(map(sha_bytes,embedded))
+assert any(m['path'][:2]==[14,9001] for m,data in resources)
+kit=ROOT/'build/Design References/MCST3RX-Race-Control-UI-Kit'
+assert sha(ico)==sha(kit/'renderer/assets/app/MCST3RX-Race-Control.ico')
+import subprocess
+command="$d=[Diagnostics.FileVersionInfo]::GetVersionInfo('"+str(exe).replace("'","''")+"'); $d | Select-Object FileDescription,ProductName,FileVersion,ProductVersion,InternalName,OriginalFilename,CompanyName,LegalCopyright | ConvertTo-Json"
+result=subprocess.run(['powershell','-NoProfile','-Command',"[Console]::OutputEncoding=[Text.Encoding]::UTF8; "+command],capture_output=True,check=True)
+version=json.loads(result.stdout.decode('utf-8-sig'));(B/'version-details.json').write_text(json.dumps(version,indent=2),encoding='utf-8')
+expected=dict(FileDescription='MCST3RX Race Control',ProductName='MCST3RX Race Control',FileVersion='1.0.0.0',ProductVersion='1.0.0',InternalName='MCST3RXRaceControl',OriginalFilename='MCST3RX-Race-Control.exe',CompanyName='MCST3RX',LegalCopyright='Copyright © 2026 MCST3RX')
+assert version==expected,(version,expected)
+from ctypes import wintypes
+ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+dimensions=[]
+for dpi in [96,144,192]:
+    r=wintypes.RECT(0,0,1080*dpi//96,632*dpi//96)
+    assert ctypes.windll.user32.AdjustWindowRectExForDpi(ctypes.byref(r),0x02ca0000,False,0,dpi)
+    dimensions.append(dict(dpi=dpi,client=[1080*dpi//96,632*dpi//96],outer=[r.right-r.left,r.bottom-r.top]))
+D.mkdir(exist_ok=True);(D/'lib').mkdir(exist_ok=True)
+shutil.copyfile(exe,D/exe.name)
+for name in ['HistoricalTrainer.lib','HistoricalTrainerIntegration.lib']:shutil.copyfile(B/name,D/'lib'/name)
+new=[p.relative_to(ROOT).as_posix() for p in APP.rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.relative_to(ROOT).as_posix() not in baseline]
+report=dict(build='PASS',tests=dict(passed=131,failed=0),static_audits='PASS',executable=str(D/exe.name),sha256=sha(exe),files_changed=changed+new,dimensions=dimensions,version=version,icon_resource=9001,icon_sizes=sizes,core_unchanged=True,diagnostic_files_unchanged=True,audio_unchanged=True,community_links_unchanged=True,previous_release_unchanged=True,preserved=dict(controls=18,hotkeys=18,editors=6,routes=18,hooks=11,feature_restores=11,shared_restores=3),ui=ui,compiler=load(B/'build-result.json')['compiler'],configuration=load(B/'build-result.json')['configuration'],game_accessed=False)
+(A/'RELEASE_POLISH_REPORT.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+(D/'REPORT.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+print('Release polish PASS: 131 tests; static audits; protected baseline and diagnostic files unchanged.')

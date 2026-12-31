@@ -1,0 +1,117 @@
+// READING AID ONLY: C-like pseudocode of the 12 byte-exact injection sources.
+// Primary instruction source: injections/*.asm and EvidenceData.cpp arrays.
+// U32/U64 mean unaligned little-endian memory lvalues, not declared game types.
+// F32BITS reinterprets bits; SSE_* retains the named x86 operation (including
+// flags, NaNs, rounding and upper lanes); it is NOT ordinary C++ arithmetic.
+// R* / XMM* are live registers of UNKNOWN game object types. No pointer roots
+// are invented. PUSH/POP effects and exact flag liveness are authoritative in
+// the assembly, not in these abbreviated high-level control structures.
+// T below denotes the current hook's remote allocation. All end by the
+// installer's E9 return to S + overwrite length. No game-value backup exists.
+
+void edit_money() { // template 0x1410b55c8; T[0]; option 1
+    RBX = U64(RCX+0x118);
+    if (U32(T+0x26)!=0) { PUSH(RSI); RSI=U64(T+0x2a); U64(RBX+0x50)=RSI; POP(RSI); }
+}
+void edit_work_points() { // 0x1410b5578; T[1]; option 2
+    RAX = U64(RCX+0xb8);
+    if (U32(T+0x26)!=0) { PUSH(RSI); RSI=U64(T+0x2a); U64(RAX+0x50)=RSI; POP(RSI); }
+}
+void edit_rep_points() { // 0x1410b5528; T[2]; option 3
+    RAX = U64(RCX+0x128);
+    if (U32(T+0x26)!=0) { PUSH(RSI); RSI=U64(T+0x2a); U64(RAX+0x50)=RSI; POP(RSI); }
+    // Initializer writes 999999 as FOUR bytes into T[1]+2a, not here.
+    // Live editor writes FOUR bytes here; hook consumes EIGHT bytes.
+}
+void unlimited_fuel() { // 0x1410b55a0; T[3]; option 4
+    if (U32(T+0x29)!=0) {
+        SSE_MOVSS(XMM1,U32(RBX+0x1b7c)); U32(RBX+0x1fe8)=LOW32(XMM1);
+    }
+    SSE_DIVSS(XMM1,XMM0); SSE_MOVAPS(XMM0,XMM1);
+}
+void car_condition_group() { // 0x1410b5660; T[4]; options 5,6,7,9
+    if (U32(T+0x9a)!=0) {
+        U32(RBX+0x1ca0)=0; U32(RBX+0x1ca4)=0;
+        U32(RBX+0x1ca8)=0; U32(RBX+0x1cac)=0;
+    }
+    if (U32(T+0x9e)!=0) { U32(RBX+0x1c9c)=0; U32(RBX+0x1384)=0; }
+    if (U32(T+0xa2)!=0) U32(RBX+0x1c98)=0;
+    if (U32(T+0xa6)!=0) { U32(RBX+0x1314)=0x43920000; U32(RBX+0x13ec)=0x43920000; }
+    SSE_XORPS(XMM0,XMM0); SSE_MAXSS(XMM1,XMM0);
+}
+void max_tire_condition() { // 0x1410b5870; T[5]; option 8
+    if (U32(T+0x21)!=0) U32(RDI+0x3fc)=0x3f800000;
+    SSE_SUBSS(XMM2,XMM11);
+}
+void edit_tire_temperature() { // 0x1410b5890; T[6]; option 10
+    if (U32(T+0x53)!=0) {
+        PUSH_IMMEDIATE32_SIGN_EXTENDED(0x3fe55550);
+        SSE_MOVSS(XMM0,U32(T+0x57)); SSE_DIVSS(XMM0,U32(RSP)); RSP+=8;
+        PUSH_IMMEDIATE32_SIGN_EXTENDED(0x437e0000);
+        SSE_ADDSS(XMM0,U32(RSP));
+        U32(RDI+0x344)=LOW32(XMM0); U32(RDI+0x35c)=LOW32(XMM0); U32(RDI+0x374)=LOW32(XMM0);
+        RSP+=8;
+    }
+    SSE_ADDSS(XMM7,XMM13);
+    // Exact constants, not assumed standard Celsius/Kelvin conversion.
+}
+void edit_grip_rate() { // 0x1410b5500; T[7]; option 11
+    if (U32(T+0x27)!=0) SSE_MULSS(XMM0,U32(T+0x2b));
+    else SSE_MULSS(XMM0,U32(RDI+0x38c));
+}
+void lap_timer_group() { // 0x1410b55f0; T[8]; options 12,13
+    if (U32(T+0x72)==1) {
+        U32(T+0x72)=0; X86_ADD32(U32(RCX+0xc20),0x493e0);
+    } else if (U32(T+0x72)==2) {
+        U32(T+0x72)=0;
+        PUSH_IMMEDIATE32_SIGN_EXTENDED(0x41200000);
+        SSE_MOVSS(XMM1,U32(RSP)); RSP+=8;
+        SSE_COMISS(XMM0,XMM1);
+        if (!X86_JBE_CONDITION()) X86_SUB32(U32(RCX+0xc20),0x493e0);
+    }
+    U32(RDI+0x20)=LOW32(XMM0);
+    // ADD/SUB are INTEGER instructions; '10 SEC' is the caption. A second
+    // command 2 arrives nominally 500 ms later. This may be consumed twice,
+    // once, or persist, depending on game execution and the COMISS condition.
+}
+void player_pointer_capture() { // 0x1410b5858; T[9]; shared by options 14..17
+    RCX=U64(RCX+0x10); X86_TEST64(RCX,RCX);
+    PUSH(RSI); RSI=RCX-0x138; U64(T+0x1c)=RSI; POP(RSI);
+    // TEST has no conditional branch here. Capture still occurs for RCX==0.
+}
+void velocity_group() { // 0x1410b56f8; T[10]; options 14,15,16,17
+    PUSH(RSI);
+    RSI=PATCHED_IMMEDIATE64; // (T[9]&~0xff)|0x1c; initializer copies 7 bytes
+    if (U32(T+0x15e)==1) { // Higher priority than brakes/jump/Easy AI
+        if (U64(RSI)==RBX) {
+            SSE_MOVSS(XMM0,U32(RBX+0xec)); SSE_ADDSS(XMM0,U32(RBX+0xec)); U32(RBX+0xec)=LOW32(XMM0);
+            SSE_MOVSS(XMM2,U32(RBX+0xe8)); SSE_ADDSS(XMM2,U32(RBX+0xe8)); U32(RBX+0xe8)=LOW32(XMM2);
+            SSE_MOVSS(XMM1,U32(RBX+0xf0)); SSE_ADDSS(XMM1,U32(RBX+0xf0)); U32(RBX+0xf0)=LOW32(XMM1);
+            U32(T+0x15e)=0;
+        }
+    } else if (U32(T+0x162)==1) {
+        if (U64(RSI)==RBX) { U32(RBX+0xe8)=0; U32(RBX+0xec)=0; U32(RBX+0xf0)=0; U32(T+0x162)=0; }
+    } else if (U32(T+0x166)==1) {
+        if (U64(RSI)==RBX) {
+            PUSH_IMMEDIATE32_SIGN_EXTENDED(0x461c4000);
+            SSE_MOVSS(XMM1,U32(RBX+0xf0)); SSE_ADDSS(XMM1,U32(RSP)); U32(RBX+0xf0)=LOW32(XMM1);
+            RSP+=8; U32(T+0x166)=0;
+        }
+    } else if (U32(T+0x16a)==1) {
+        if (U64(RSI)!=RCX) { // RCX identity test; RBX field accesses: preserve!
+            PUSH_IMMEDIATE32_SIGN_EXTENDED(0x3f80a3d7);
+            SSE_MOVSS(XMM0,U32(RBX+0xe8)); SSE_DIVSS(XMM0,U32(RSP)); U32(RBX+0xe8)=LOW32(XMM0);
+            SSE_MOVSS(XMM2,U32(RBX+0xec)); SSE_DIVSS(XMM2,U32(RSP)); U32(RBX+0xec)=LOW32(XMM2);
+            RSP+=8; // Easy AI flag is NOT cleared.
+        }
+    }
+    POP(RSI); SSE_MOVAPS(XMM2,XMM3); SSE_MULSS(XMM2,XMM3);
+    // Object mismatch in the first 3 branches skips modification AND clear;
+    // it does not fall through to a lower-priority option.
+}
+void edit_laps() { // 0x1410b5550; T[14]; option 18
+    if (U32(T+0x28)==1) { PUSH(RCX); RCX=U64(T+0x2c); U64(RDX)=RCX; POP(RCX); }
+    X86_CMP32(ECX,EAX); X86_CMOVG32(EAX,ECX);
+    // Init writes int32 99 at +2B (overlaps command's last byte); live editor
+    // writes int32 at +2C. Hook transfers 8 bytes. No silent shift/correction.
+}

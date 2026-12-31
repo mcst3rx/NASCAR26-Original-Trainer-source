@@ -1,0 +1,33 @@
+{
+  "renderer": "sharp 0.35.4",
+  "assets": [
+    {
+      "source": "assets/branding/connect-youtube.png",
+      "sha256": "1027b1b0517727adb9697155a270744381c3ce9b047b1c8bd8a9389dc7d07a83",
+      "generated": "YouTube.png",
+      "size": 64,
+      "premultiplied_bgra_sha256": "3e24e4e40827fa3743dd20de30bfa07f9c8125c092251ec9cd725642fcee0edd"
+    },
+    {
+      "source": "assets/branding/connect-kofi.svg",
+      "sha256": "f5a2d5f1abb5c7f13392ecf6e7d5dffc8bef77917ab59c28a6080deab52f5078",
+      "generated": "Kofi.png",
+      "size": 64,
+      "premultiplied_bgra_sha256": "765d450f3e08764766d9f35ecc844a5ac9b65c50183835609e7b56696fcb94de"
+    },
+    {
+      "source": "assets/branding/connect-discord.svg",
+      "sha256": "d06eaa51e78a9984ebbd3fbc82f0245ac2ecb5bf0150f537204397c1da5c7bd8",
+      "generated": "Discord.png",
+      "size": 64,
+      "premultiplied_bgra_sha256": "a8cb00ffce27d0cda24d53bc90ec46e6563a72bd6ef905facdc618a5f921feb2"
+    },
+    {
+      "source": "assets/branding/connect-github.svg",
+      "sha256": "ccd84c89b1056345608fc3489357f8acc7397e49a3cdc2d418b6c8016911d47b",
+      "generated": "GitHub.png",
+      "size": 64,
+      "premultiplied_bgra_sha256": "8ced09f422395fb21387c8e7453150e52bcbf4d4ee7d480fb3a3c1e0cc436cd9"
+    }
+  ]
+}

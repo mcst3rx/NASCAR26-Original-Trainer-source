@@ -1,0 +1,11 @@
+# Generated build output
+build/
+logs/
+*.pyc
+__pycache__/
+.vs/
+out/
+*.user
+*.suo
+.DS_Store
+Thumbs.db

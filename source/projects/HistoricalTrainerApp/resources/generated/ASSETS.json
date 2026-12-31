@@ -1,0 +1,96 @@
+{
+  "sources": [
+    {
+      "path": "build/Design References/MCST3RX-Race-Control-UI-Kit/reference/race-control-theme-final-game-neutral.png",
+      "sha256": "9747bac908b2fbf12bb5be713ed45267b15d4318256acf7ab91a905d1633079f"
+    },
+    {
+      "path": "assets/branding/theme-cleanup/racing-header-clean-grille.png",
+      "sha256": "b6daa070b57fbf32f0bfb1c71381daadb9f110acafe477a685bc7e35b8ad2f94"
+    },
+    {
+      "path": "build/Design References/MCST3RX-Race-Control-UI-Kit/renderer/index.html",
+      "sha256": "a0ccb5f227c0ca4a834015d5d546964b9641b8bbf28c7b6d767348aa63de263a"
+    }
+  ],
+  "records": [
+    {
+      "name": "RacingHeader",
+      "id": 9101,
+      "width": 1140,
+      "height": 224,
+      "sha256": "6bf40c385776cf1658547451d7d02643d304838c22811efcb7efce100f3d17ab"
+    },
+    {
+      "name": "HeaderLogo",
+      "id": 9102,
+      "width": 780,
+      "height": 129,
+      "sha256": "c207809a64b6984511ef3246890da71e64885c19917fb3c19a50b64e59b9b894"
+    },
+    {
+      "name": "FooterLogo",
+      "id": 9103,
+      "width": 260,
+      "height": 51,
+      "sha256": "874a0474b593b0fef15ce7b5ddc565c40af06b3e6e102cd71dcd79e247774c81"
+    },
+    {
+      "name": "Section0",
+      "id": 9104,
+      "width": 48,
+      "height": 48,
+      "sha256": "42af20219b957b6bc017b6a933a78c4035e02fdbdea7c468f4604f6039d00a8f"
+    },
+    {
+      "name": "Section1",
+      "id": 9105,
+      "width": 48,
+      "height": 48,
+      "sha256": "16fe8a854efa6bdb9fd9a702319dcfad3194567253711e97232c403461217b6f"
+    },
+    {
+      "name": "Section2",
+      "id": 9106,
+      "width": 48,
+      "height": 48,
+      "sha256": "b099e5bfeba15219cfcd24c361951ee732fdd11261a2e54240d0fd139ef07f2a"
+    },
+    {
+      "name": "Section3",
+      "id": 9107,
+      "width": 48,
+      "height": 48,
+      "sha256": "7e3f52788f9d863e6f361e2c05ffdad2dcd83c726f8339820204d8d5ba72c7dc"
+    },
+    {
+      "name": "Section4",
+      "id": 9108,
+      "width": 48,
+      "height": 48,
+      "sha256": "11b8451ea15fa889b97506380f5d45523d5cb585ebac58576336be8e8c9cfe22"
+    }
+  ],
+  "conversion": "Sharp build-time RGBA -> premultiplied BGRA, with width/height header; Lanczos3 resize. Artwork edges alpha-faded.",
+  "rejected_asset": "renderer/assets/artwork/racing-header.webp contains NASCAR 25 text; not embedded.",
+  "crops": {
+    "RacingHeader": [
+      0,
+      0,
+      761,
+      151
+    ],
+    "HeaderLogo": [
+      43,
+      60,
+      551,
+      91
+    ],
+    "FooterLogo": [
+      30,
+      905,
+      204,
+      40
+    ]
+  }
+}
